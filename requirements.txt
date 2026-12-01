@@ -1,8 +1,0 @@
-flask
-flask-cors
-pypdf
-pandas
-numpy
-scikit-learn
-joblib
-gunicorn
