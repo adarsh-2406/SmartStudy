@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyPilot – Smart Study Recommendation Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F7FB;--panel:#fff;--ink:#14213D;--mute:#5B6784;--line:#D5DCEA;--hl:#FFE066;--hlink:#14213D;--accent:#2B59FF;--grid:rgba(43,89,255,.07);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1524;--panel:#171F33;--ink:#EAF0FF;--mute:#9AA7C7;--line:#2A3552;--hl:#E6C84A;--hlink:#0F1524;--accent:#7A98FF;--grid:rgba(122,152,255,.07)}}
+:root[data-theme="dark"]{--bg:#0F1524;--panel:#171F33;--ink:#EAF0FF;--mute:#9AA7C7;--line:#2A3552;--hl:#E6C84A;--hlink:#0F1524;--accent:#7A98FF;--grid:rgba(122,152,255,.07)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.logo span{background:var(--hl);color:var(--hlink);padding:0 6px;border-radius:3px}
+.theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+h1{font-size:clamp(2.1rem,5.5vw,3.8rem);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:44px 0 12px;max-width:16ch}
+mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 .1em}
+.sub{color:var(--mute);max-width:52ch;margin:0 0 34px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+label,.lbl{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f{margin-bottom:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sj{display:grid;grid-template-columns:1fr 110px 28px;gap:8px;align-items:center;margin-bottom:8px}
+.sj input[type=range]{width:100%;accent-color:var(--accent)}
+.x{border:0;background:none;color:var(--mute);font-size:1.1rem;cursor:pointer}
+.hint{font-size:.8rem;color:var(--mute);margin:2px 0 8px}
+.ghost{border:1px dashed var(--line);background:none;color:var(--ink);font:inherit;font-size:.88rem;border-radius:8px;padding:7px 12px;cursor:pointer}
+.go{width:100%;margin-top:6px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:1rem;padding:13px;border-radius:10px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.empty{text-align:center;color:var(--mute);padding:54px 12px}
+.empty b{display:block;color:var(--ink);font-size:1.25rem;margin-bottom:6px}
+h2{font-size:1.35rem;margin:0 0 4px;letter-spacing:-.01em}
+.bar{margin:12px 0}
+.bar .top{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
+.bar .track{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:5px 0 3px}
+.bar .fill{height:100%;background:var(--hl);border-right:2px solid var(--ink);transition:width .6s}
+.bar small{color:var(--mute)}
+.tt{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:10px}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);min-height:120px}
+.day h4{margin:0 0 6px;font-size:.85rem;color:var(--mute);font-weight:600}
+.blk{background:var(--hl);color:var(--hlink);font-size:.78rem;font-weight:600;border-radius:5px;padding:4px 6px;margin-bottom:4px}
+.blk.rev{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.sec{margin-top:26px}
+ul.tips{margin:8px 0 0;padding-left:18px}ul.tips li{margin-bottom:6px}
+.badge{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute);margin-top:8px}
+.err{color:#C0392B;font-size:.88rem;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+
+.step{margin-bottom:18px}.step h2{display:flex;gap:10px;align-items:center}
+.n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:.8rem;display:inline-grid;place-items:center;flex:none}
+textarea{width:100%;min-height:84px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical}
+.up{display:block;border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mute);cursor:pointer;margin-bottom:10px}
+.up input{display:none}.up b{color:var(--ink)}
+.tp{display:grid;grid-template-columns:1fr auto 24px;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:520px){.tp{grid-template-columns:1fr 24px}.seg{grid-column:1/-1}}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{margin:0;font-weight:600;font-size:.8rem}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:7px 11px;cursor:pointer;color:var(--mute)}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
+.seg label{position:relative}
+.pr{font-size:.72rem;border-radius:4px;padding:1px 7px;border:1px solid var(--line);margin-left:6px;font-weight:600}
+.pr.h{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
+.cp{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:.92rem}
+.ok{color:var(--mute);font-size:.85rem;margin:4px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"><span>Study</span>Pilot</div><button class="theme" id="theme" type="button">Switch theme</button></header>
+  <h1>Upload your syllabus. Rate each topic. Get a plan.</h1>
+  <p class="sub">The agent reads what you need to study from your syllabus, you tell it where you struggle, and it spends your time where it counts.</p>
+
+  <div class="grid">
+  <div>
+    <section class="card step">
+      <h2><span class="n">1</span>Add your syllabus</h2>
+      <label class="up"><input type="file" id="file" accept=".pdf,.txt"><b id="fname">Choose a syllabus PDF</b><br>Text-based PDFs work best. Scanned ones need manual entry.</label>
+      <label for="paste">Or paste the syllabus text</label>
+      <textarea id="paste" placeholder="Unit 1: Process Management, CPU Scheduling&#10;Unit 2: Deadlocks, Paging, File Systems"></textarea>
+      <button class="go" id="find" type="button">Find topics</button>
+      <div class="err" id="err1" role="alert"></div>
+    </section>
+
+    <section class="card step" id="s2" hidden>
+      <h2><span class="n">2</span>Rate each topic</h2>
+      <p class="hint">Fix names, remove extras, add anything missing. Then pick how well you know each one.</p>
+      <div id="topics"></div>
+      <button class="ghost" id="addt" type="button">Add topic</button>
+    </section>
+
+    <section class="card step" id="s3" hidden>
+      <h2><span class="n">3</span>Your study limits</h2>
+      <div class="row">
+        <div class="f"><label for="subject">Subject</label><select id="subject"><option>Operating Systems</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Computer Science</option><option>Data Structures</option><option>Artificial Intelligence</option><option>English</option></select></div>
+        <div class="f"><label for="ls">Learning style</label><select id="ls"><option>Visual</option><option>Reading</option><option>Practical</option><option>Audio</option></select></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="hours">Hours per day</label><input type="number" id="hours" min="1" max="12" step="0.5" value="3"></div>
+        <div class="f"><label for="exam">Exam date</label><input type="date" id="exam"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="diff">Subject difficulty</label><select id="diff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+        <div class="f"><label for="marks">Overall marks (%)</label><input type="number" id="marks" min="0" max="100" value="60"></div>
+      </div>
+      <button class="go" id="go" type="button">Build my study plan</button>
+      <div class="err" id="err3" role="alert"></div>
+    </section>
+  </div>
+
+  <section class="card" id="out" aria-live="polite">
+    <div class="empty"><b>Your plan will show up here.</b>Start by adding your syllabus.</div>
+  </section>
+  </div>
+</div>
+
+<script>
+/* ---------- CONFIG ----------
+   Paste the ngrok / server URL of the Flask backend (app.py) here. Leave empty to run fully in the browser.
+   POST {API}/extract  (multipart, field "file")  -> { topics:["..."] }
+   POST {API}/plan     (JSON)                      -> { topics:[{name,rating,minutes,action}], checkpoints:[{date,label}], tips:[...] }
+   /plan receives: { topics:[{name,rating}], hoursPerDay, examDate, daysLeft, difficulty, previousMarks, subject, learningStyle }
+   /plan also returns: prediction (Random Forest output), shown as the Model prediction line.
+   The Random Forest model uses previousMarks (and the other inputs) on the backend. */
+const API = location.origin;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const VAL = {Weak:30, Medium:65, Strong:90};
+const ACT = {Weak:"Rebuild fundamentals, then solve worked examples", Medium:"Practise problems and numericals", Strong:"Quick revision and one short quiz"};
+const PRI = {Weak:"High", Medium:"Moderate", Strong:"Low"};
+
+$("theme").onclick = () => { const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark"; };
+const d = new Date(); d.setDate(d.getDate()+30); $("exam").value = d.toISOString().slice(0,10);
+
+/* ---------- topics ---------- */
+let uid = 0;
+function addTopic(name = "", rating = "Medium"){
+  const id = ++uid, row = document.createElement("div"); row.className = "tp";
+  row.innerHTML = `<input type="text" aria-label="Topic name" value="${esc(name)}" placeholder="Topic">
+    <div class="seg" role="radiogroup" aria-label="Your level">${["Weak","Medium","Strong"].map(r =>
+      `<label><input type="radio" name="r${id}" value="${r}" ${r===rating?"checked":""}><span>${r}</span></label>`).join("")}</div>
+    <button class="x" type="button" aria-label="Remove topic">×</button>`;
+  row.querySelector(".x").onclick = () => row.remove();
+  $("topics").appendChild(row);
+}
+$("addt").onclick = () => addTopic();
+
+function parseTopics(text){
+  const seen = new Set(), out = [];
+  text.split(/[\n;,•\u2022|]+/).forEach(l => {
+    let t = l.replace(/^\s*(unit|module|chapter|topic)\s*[\dIVX]+\s*[:.\-–]?\s*/i,"").replace(/^[\s\d.)\-–*]+/,"").trim();
+    const k = t.toLowerCase();
+    if (t.length >= 3 && t.length <= 60 && !seen.has(k) && /[a-z]/i.test(t)){ seen.add(k); out.push(t); }
+  });
+  return out.slice(0,40);
+}
+function showTopics(list){
+  $("topics").innerHTML = "";
+  list.forEach(t => addTopic(t));
+  $("s2").hidden = false; $("s3").hidden = false;
+  $("s2").scrollIntoView({behavior:"smooth"});
+}
+$("file").onchange = e => { const f = e.target.files[0]; $("fname").textContent = f ? f.name : "Choose a syllabus PDF"; };
+
+$("find").onclick = async () => {
+  $("err1").textContent = "";
+  const f = $("file").files[0], txt = $("paste").value.trim();
+  $("find").disabled = true; $("find").textContent = "Reading…";
+  try{
+    let list = [];
+    if (f && f.name.toLowerCase().endsWith(".txt")) list = parseTopics(await f.text());
+    else if (f){
+      if (!API) throw new Error("PDF reading needs the backend. Paste the syllabus text below for now.");
+      const fd = new FormData(); fd.append("file", f);
+      const r = await fetch(API + "/extract", {method:"POST", body:fd});
+      if (!r.ok) throw new Error("The backend could not read this PDF. Paste the text instead.");
+      list = (await r.json()).topics || [];
+    } else if (txt) list = parseTopics(txt);
+    else throw new Error("Upload a syllabus or paste its text first.");
+    if (!list.length) throw new Error("No topics found. Try pasting the text or add topics by hand.");
+    showTopics(list);
+  } catch(e){ $("err1").textContent = e.message; }
+  $("find").disabled = false; $("find").textContent = "Find topics";
+};
+
+/* ---------- planner (local fallback) ---------- */
+function localPlan(p){
+  const urg = p.daysLeft <= 7 ? 1.3 : p.daysLeft <= 21 ? 1.15 : 1;
+  const w = p.topics.map(t => Math.max(8, 100 - VAL[t.rating]) * ({Easy:1,Medium:1.15,Hard:1.3}[p.difficulty]||1.15) * urg * (p.previousMarks < 50 ? 1.1 : 1));
+  const sum = w.reduce((a,b) => a+b, 0), total = p.hoursPerDay*60;
+  const topics = p.topics.map((t,i) => ({name:t.name, rating:t.rating, minutes:Math.max(10, Math.round(total*w[i]/sum/5)*5), action:ACT[t.rating]}))
+    .sort((a,b) => VAL[a.rating] - VAL[b.rating]);
+  const end = new Date(p.examDate), cps = [];
+  [0.25,0.5,0.75].forEach((f,i) => { const x = new Date(); x.setDate(x.getDate()+Math.round(p.daysLeft*f));
+    cps.push({date:x.toISOString().slice(0,10), label:["Re-rate your weak topics","Take a mixed practice test","Full revision of weak and medium topics"][i]}); });
+  const last = new Date(end); last.setDate(last.getDate()-1); cps.push({date:last.toISOString().slice(0,10), label:"Light revision only. Sleep well."});
+  return {topics, checkpoints:cps, tips:["Start each day with your weakest topic while your mind is fresh.","Study 50 minutes, rest 10.","Strong topics still get short daily revision so they don’t fade."]};
+}
+
+$("go").onclick = async () => {
+  $("err3").textContent = "";
+  const topics = [...document.querySelectorAll(".tp")].map(r => ({name:r.querySelector("input[type=text]").value.trim(),
+    rating:r.querySelector("input[type=radio]:checked").value})).filter(t => t.name);
+  const hours = +$("hours").value, examDate = $("exam").value;
+  const daysLeft = Math.ceil((new Date(examDate) - new Date())/864e5);
+  if (!topics.length) return $("err3").textContent = "Keep at least one topic.";
+  if (!(hours > 0)) return $("err3").textContent = "Enter your daily study hours.";
+  if (!(daysLeft > 0)) return $("err3").textContent = "Pick an exam date in the future.";
+  const p = {topics, hoursPerDay:hours, examDate, daysLeft, difficulty:$("diff").value, previousMarks:+$("marks").value, subject:$("subject").value, learningStyle:$("ls").value};
+  $("go").disabled = true; $("go").textContent = "Thinking…";
+  let res, src = "Built-in planner";
+  try{
+    if (API){ const r = await fetch(API + "/plan", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p)});
+      if (!r.ok) throw 0; res = await r.json(); src = "Trained model"; }
+    else res = localPlan(p);
+  } catch(e){ res = localPlan(p); src = "Built-in planner (backend unreachable)"; }
+  render(p, res, src);
+  $("go").disabled = false; $("go").textContent = "Build my study plan";
+  if (innerWidth < 860) $("out").scrollIntoView({behavior:"smooth"});
+};
+
+function render(p, r, src){
+  const max = Math.max(...r.topics.map(t => t.minutes), 1);
+  let clock = 0; const fmt = m => (m/60|0) + "h " + String(m%60).padStart(2,"0") + "m";
+  $("out").innerHTML = `
+    <h2>Your plan for the next ${p.daysLeft} days</h2>
+    <p style="margin:0;color:var(--mute)">Start with <mark>${esc(r.topics[0].name)}</mark>. Weak topics get the most time, strong ones still get revision.</p>
+    <span class="badge">Source: ${esc(src)}</span>
+    ${r.prediction ? `<p style="margin:14px 0 0"><span class="lbl" style="display:inline">Model prediction: </span><mark><b>${esc(r.prediction)}</b></mark></p>` : ""}
+    <div class="sec"><h2>Time per topic, every day</h2>${r.topics.map(t => `
+      <div class="bar"><div class="top"><span>${esc(t.name)}<span class="pr ${t.rating==="Weak"?"h":""}">${t.rating} · ${PRI[t.rating]}</span></span><span>${t.minutes} min</span></div>
+      <div class="track"><div class="fill" style="width:${Math.round(t.minutes/max*100)}%"></div></div><small>${esc(t.action)}</small></div>`).join("")}</div>
+    <div class="sec"><h2>Today’s timetable</h2>${r.topics.map(t => { const s = clock; clock += t.minutes;
+      return `<div class="cp"><span>${fmt(s)} – ${fmt(clock)}</span><b>${esc(t.name)}</b></div>`; }).join("")}
+      <p class="ok">Times show elapsed study time from when you start.</p></div>
+    <div class="sec"><h2>Revision checkpoints</h2>${r.checkpoints.map(c => `<div class="cp"><b>${esc(new Date(c.date).toLocaleDateString(undefined,{day:"numeric",month:"short"}))}</b><span>${esc(c.label)}</span></div>`).join("")}</div>
+    <div class="sec"><h2>Tips</h2><ul class="tips">${r.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+}
+</script>
+</body>
+</html>
